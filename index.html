@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GeoLog Pro — Situation de Foration + Programme de Recherche — Boubecrine Elid</title>
+<title>GeoLog Pro — Situation de Foration — Boubecrine Elid</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
@@ -85,6 +85,8 @@ td.obs-cell .scroll-cell{white-space:normal!important;overflow:visible!important
 .controls button.add{background:#0047CC}.controls button.delete{background:#9a3a2e}.controls button.save{background:#2a7f6e}.controls button.reset{background:#8b6b2c}.controls button.restore{background:#7c3aed}.controls button.sync{background:#0a7a42}
 .controls button:disabled{opacity:.4;cursor:not-allowed}
 .toast-message{position:fixed;bottom:20px;right:20px;background:#0f2c48;color:#fff;padding:12px 20px;border-radius:100px;font-weight:700;z-index:99999;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+.ref-edit{outline:none}.ref-edit[contenteditable=true]{display:inline-block;min-width:140px;border-bottom:2px dashed #0047CC;padding:0 4px;background:#eef6ff;border-radius:4px}
+.ref-edit[contenteditable=true]:empty:before{content:'Type reference here...';color:#8aa}
 .brand-footer{text-align:center;padding:11px 10px;font-size:.78rem;color:#1e6b8a;font-weight:600;border-top:3px solid #0047CC;background:#fff;white-space:normal}
 #editLock{position:fixed;inset:0;z-index:100000;background:rgba(10,31,56,.75);display:none;align-items:center;justify-content:center;padding:16px}
 .edit-box{background:#fff;width:100%;max-width:360px;border-radius:24px;padding:26px 22px;text-align:center}
@@ -173,11 +175,10 @@ td.obs-cell{background:#f3fbe9!important}
 </head>
 <body>
 <div id="editLock" style="display:none"><div class="edit-box"><div style="font-size:2.5rem">🔒</div><h2>Sign in</h2><p>Sign in to sync and edit.<br>Accounts are managed by the owner.</p><input type="email" id="editEmail" placeholder="email" autocomplete="username"><input type="password" id="editInput" placeholder="••••••••" autocomplete="current-password"><div class="btn-row"><button class="cancel" onclick="closeEditLock()">Cancel</button><button class="unlock" onclick="unlockEdit()">🔓 Sign in</button></div><div class="edit-err" id="editErr"></div></div></div>
-<div id="changePassBox"><div class="edit-box"><div style="font-size:2.5rem">👑🔑</div><h2>Manage users</h2><p>Add, remove or reset users in Firebase Console → Authentication → Users.</p><div class="btn-row"><button class="cancel" onclick="closeChangePass()">Close</button></div></div></div>
+<div id="changePassBox"><div class="edit-box"><div style="font-size:2.5rem">👑🔑</div><h2>Manage users</h2><p>Add, remove or reset users in your admin console → Authentication → Users.</p><div class="btn-row"><button class="cancel" onclick="closeChangePass()">Close</button></div></div></div>
 <div class="paper">
 <div class="top-title">🌍 GeoLogPro by Boubecrine Elid</div>
 <div class="top-switch">
-<button class="pg active" id="pgBtn1" onclick="showPage(1)">📊 Situation de Foration</button><button class="pg" id="pgBtn2" onclick="showPage(2)">🔬 Programme de Recherche</button><button class="pg" id="pgBtn3" onclick="showPage(3)">📋 Log de Sondage</button>
 <button class="tool" onclick="doPrintAll()">🖨️ Print</button>
 <button class="tool" onclick="copyAllLink()">🔗 Copy Link</button>
 <button class="syncbtn" onclick="manualSyncF()">🔄 Sync Online</button>
@@ -185,11 +186,11 @@ td.obs-cell{background:#f3fbe9!important}
 <button class="changepass" id="changePassBtn" onclick="openChangePass()" style="display:none">👑🔑 Change Lock</button>
 </div>
 <div class="view-banner" id="viewBanner">👀 VIEW MODE (local) • 🔒 Sign in to sync and edit</div>
-<div class="net-bar offline" id="netBar"><span class="dot off" id="netDot"></span><span id="netText">📴 Checking Firebase geologpro-8b329...</span></div>
+<div class="net-bar offline" id="netBar"><span class="dot off" id="netDot"></span><span id="netText">📴 Checking connection...</span></div>
 <div class="zoom-bar"><b>🔍 Zoom:</b><button onclick="zoomAll(-0.1)">Z-</button><span class="zoom-label" id="zoomLabel">100%</span><button onclick="zoomAll(0.1)">Z+</button><button class="green" onclick="zoomFit()">Fit</button><input type="range" id="zoomSlider" min="50" max="180" value="100" oninput="setZoom(this.value/100)"></div>
 <div class="card" id="cardST">
 <div class="card-head"><div class="head-left"><div class="logo-wrap" id="logoWrap"><span id="logoPlaceholder">🌍</span><img id="logoImg" style="display:none"></div><h1 class="card-title">🌍 GeoLogPro by Boubecrine Elid</h1></div></div>
-<div style="text-align:center;padding:4px"><span class="badge">🌐 ONLINE + OFFLINE • Firebase geologpro-8b329</span></div>
+<div style="text-align:center;padding:4px"><span class="badge">🌐 ONLINE + OFFLINE</span></div>
 <div class="bg-bar"><b>🎨 Background:</b>
 <button onclick="tryEditBg('#ffffff')" style="background:#ffffff" data-bg="#ffffff"></button>
 <button onclick="tryEditBg('#eff6ff')" style="background:#eff6ff" data-bg="#eff6ff"></button>
@@ -220,66 +221,8 @@ td.obs-cell{background:#f3fbe9!important}
 </tbody></table>
 <div class="comment-line"><label>💬<br>COMMENTAIRE</label><textarea id="commentF" rows="2" placeholder="Écrire un commentaire ici..."></textarea></div>
 <div class="controls"><button class="add" id="addRowBtnF">➕ Ajouter</button><button class="delete" id="deleteRowBtnF">🗑️ Supprimer</button><button class="save" id="saveTableBtnF">💾 Sauvegarder</button><button class="restore" onclick="restoreLastGood()">♻️ Restore Last Good</button><button class="reset" id="resetTableBtnF">🔄 Réinitialiser</button><button class="sync" onclick="forceSyncF()">💾 Save Local</button></div>
-</div><div class="brand-footer">🌍 GeoLogPro by Boubecrine Elid • Snim • Réf : PP/ 310-313/003 Version 4 • ONLINE + OFFLINE • Firebase geologpro-8b329</div></div>
-<div class="card" id="cardPR" style="display:none">
-<div class="card-head"><div class="head-left"><div class="logo-wrap" id="logoWrapR" onclick="document.getElementById('logoWrap').click()"><span id="logoPlaceholderR">🌍</span><img id="logoImgR" style="display:none"></div><h1 class="card-title">🌍 GeoLogPro by Boubecrine Elid</h1></div></div>
-<div style="text-align:center;padding:4px"><span class="badge">🌐 ONLINE + OFFLINE • Firebase geologpro-8b329</span></div>
-<div class="bg-bar"><b>🎨 Background:</b>
-<button onclick="tryEditBg('#ffffff')" style="background:#ffffff" data-bg="#ffffff"></button>
-<button onclick="tryEditBg('#eff6ff')" style="background:#eff6ff" data-bg="#eff6ff"></button>
-<button onclick="tryEditBg('#dbeafe')" style="background:#dbeafe" data-bg="#dbeafe"></button>
-<button onclick="tryEditBg('#fefce8')" style="background:#fefce8" data-bg="#fefce8"></button>
-<button onclick="tryEditBg('#fdf2f8')" style="background:#fdf2f8" data-bg="#fdf2f8"></button>
-<button onclick="tryEditBg('#f0fdf4')" style="background:#f0fdf4" data-bg="#f0fdf4"></button>
-<button onclick="tryEditBg('#fff7ed')" style="background:#fff7ed" data-bg="#fff7ed"></button>
-<input type="color" value="#ffffff" oninput="tryEditBg(this.value)">
-<span style="font-size:.68rem;color:#64748b;font-weight:600">🔒 Need Unlock to change</span>
-</div>
-<div class="direction-box">
-<div class="obj-small">Obj: <input id="metaObjR" value="15.5MT"></div>
-<div class="direction-title">🏛️ DIRECTION — VALIDATION</div><div class="direction-grid">
-<div class="dir-field"><label>Direction :</label><input id="metaDirectionR" value="DED"></div><div class="dir-field"><label>Chef de Département :</label><input id="metaChefDeptR" value="DRG"></div><div class="dir-field"><label>Chef Service :</label><input id="metaChefServiceR" value="314"></div><div class="dir-field"><label>Hydrogéologue :</label><input id="metaHydrogeologueR" value="24190)24191/18836/18856"></div><div class="dir-field full"><label>Zones des activités :</label><input id="metaZonesR" value="Lehmammi+guelb delime+guelb rehien+Tarif-sery"></div>
-</div></div>
-<div class="situation-bar"><h2>📊 PROGRAMME DE RECHERCHE</h2><div class="date-pill">📅 Date : <input type="date" id="researchDateInput" value="2026-12-08"></div></div>
-<div class="table-wrap"><table id="tableR"><colgroup><col><col><col><col><col><col><col><col></colgroup>
-<thead><tr><th rowspan="2">DOMAINE</th><th rowspan="2">TYPE DE<br>FORATION</th><th class="grp" colspan="3">MENSUELLE</th><th class="grp" colspan="3">ANNUELLE</th></tr>
-<tr><th>PRÉVISION</th><th>RÉALISATION</th><th>R/P (%)</th><th>PRÉVISION</th><th>RÉALISATION</th><th>R/P (%)</th></tr></thead>
-<tbody id="tableBodyR"></tbody>
-<tfoot><tr><td colspan="2">TOTAL</td><td id="rt-pm">0</td><td id="rt-rm">0</td><td id="rt-rpm" class="rcalc">—</td><td id="rt-pa">0</td><td id="rt-ra">0</td><td id="rt-rpa" class="rcalc">—</td></tr></tfoot></table>
-<div class="comment-line"><label>💬<br>COMMENTAIRE</label><textarea id="commentR" rows="2" placeholder="Écrire un commentaire ici..."></textarea></div>
-<div class="controls"><button class="add" id="addRowBtnR">➕ Ajouter</button><button class="delete" id="deleteRowBtnR">🗑️ Supprimer</button><button class="save" id="saveTableBtnR">💾 Sauvegarder</button><button class="restore" onclick="restoreLastGood()">♻️ Restore Last Good</button><button class="reset" id="resetTableBtnR">🔄 Réinitialiser</button><button class="sync" onclick="forceSyncF()">💾 Save Local</button></div>
-</div>
-<div class="brand-footer">🌍 GeoLogPro by Boubecrine Elid • Snim • Réf : PP/ 310-313/003 Version 4 • ONLINE + OFFLINE • Firebase geologpro-8b329</div>
-</div>
+</div><div class="brand-footer">🌍 GeoLogPro by Boubecrine Elid • <span class="ref-edit" id="refF" contenteditable="false">Snim • Réf : PP/ 310-313/003 Version 4</span> • ONLINE + OFFLINE</div></div>
 
-<div class="card" id="cardLOG" style="display:none">
-<div class="soc-head">SOCIÉTÉ NATIONALE INDUSTRIELLE ET MINIÈRE<br>SYSTÈME DE MANAGEMENT DE LA QUALITÉ</div>
-<div class="card-head"><div class="head-left"><div class="logo-wrap" onclick="document.getElementById('logoWrap').click()"><span id="logoPlaceholderL">🌍</span><img id="logoImgL" style="display:none"></div><h1 class="card-title">🌍 GeoLogPro by Boubecrine Elid</h1></div></div>
-<div style="text-align:center;padding:4px"><span class="badge">🌐 ONLINE + OFFLINE • Firebase geologpro-8b329</span></div>
-<div class="bg-bar"><b>🎨 Background:</b>
-<button onclick="tryEditBg('#ffffff')" style="background:#ffffff" data-bg="#ffffff"></button>
-<button onclick="tryEditBg('#eff6ff')" style="background:#eff6ff" data-bg="#eff6ff"></button>
-<button onclick="tryEditBg('#dbeafe')" style="background:#dbeafe" data-bg="#dbeafe"></button>
-<button onclick="tryEditBg('#fefce8')" style="background:#fefce8" data-bg="#fefce8"></button>
-<button onclick="tryEditBg('#fdf2f8')" style="background:#fdf2f8" data-bg="#fdf2f8"></button>
-<button onclick="tryEditBg('#f0fdf4')" style="background:#f0fdf4" data-bg="#f0fdf4"></button>
-<button onclick="tryEditBg('#fff7ed')" style="background:#fff7ed" data-bg="#fff7ed"></button>
-<input type="color" id="stBgPicker" value="#ffffff" oninput="tryEditBg(this.value)">
-<span style="font-size:.68rem;color:#64748b;font-weight:600">🔒 Need Unlock to change</span>
-</div>
-<div class="log-top"><div class="dept-box">DÉPARTEMENT RECHERCHES GÉOLOGIQUES<br>Géologie de Recherche Minière<br>Référence : PR/LSP</div><div class="page-box">Page : <input class="lf" data-k="page" value="1"></div></div>
-<div class="log-title">LOG DE SONDAGE PERCUTANT</div>
-<div class="log-grid"><div class="lf-row"><label>Chantier :</label><input class="lf" data-k="chantier" type="text"></div><div class="lf-row"><label>Date de début :</label><input class="lf" data-k="ddebut" type="date"></div><div class="lf-row"><label>Machine :</label><input class="lf" data-k="machine" type="text"></div><div class="lf-row"><label>Nom Sondage :</label><input class="lf" data-k="nom" type="text"></div><div class="lf-row"><label>Date de Fin :</label><input class="lf" data-k="dfin" type="date"></div><div class="lf-row"><label>Ø :</label><input class="lf" data-k="diam" type="text"></div><div class="lf-row"><label>Maille :</label><input class="lf" data-k="maille" type="text"></div><div class="lf-row"><label>Cause d'arrêt :</label><input class="lf" data-k="cause" type="text"></div><div class="lf-row"><label>Inclinaison :</label><input class="lf" data-k="incl" type="text"></div><div class="lf-row"><label>Géologist :</label><input class="lf" data-k="geo" type="text"></div></div>
-<div class="situation-bar"><h2>📋 LOGGING</h2><div class="date-pill">📅 Date : <input class="lf" data-k="date" type="date" value="2025-04-15"></div></div>
-<div class="table-wrap"><table id="tableL"><colgroup><col><col><col><col><col><col></colgroup>
-<thead><tr><th rowspan="2">PHOTO</th><th rowspan="2">N° JETON</th><th colspan="2">DÉSIGNATION</th><th rowspan="2">COULEUR</th><th rowspan="2">PRÉSENCE D'EAU</th></tr><tr><th>de</th><th>à</th></tr></thead>
-<tbody id="tableBodyL"></tbody></table>
-<div class="comment-line"><label>💬<br>COMMENTAIRE</label><textarea id="commentL" rows="2" placeholder="Écrire un commentaire ici..."></textarea></div>
-<div class="controls"><button class="add" id="addRowBtnL">➕ Ajouter</button><button class="delete" id="deleteRowBtnL">🗑️ Supprimer</button><button class="save" id="saveTableBtnL">💾 Sauvegarder</button><button class="restore" onclick="restoreLastGood()">♻️ Restore Last Good</button><button class="reset" id="resetTableBtnL">🔄 Réinitialiser</button><button class="sync" onclick="forceSyncF()">💾 Save Local</button></div>
-</div>
-<div class="brand-footer">Réf : PR/ 310-313/002 Version 4 • 🌍 GeoLog Pro • by Boubecrine Elid</div>
-<input type="file" accept="image/*" id="photoFile" style="display:none">
-</div>
 </div>
 <div id="saveToastF" class="toast-message">Saved</div>
 <input type="file" id="fileInputLogo" accept="image/*" style="display:none">
@@ -310,8 +253,8 @@ function showToastF(t){ var el=document.getElementById('saveToastF'); el.textCon
 function updateNetBar(online){
   var bar=document.getElementById('netBar'); var txt=document.getElementById('netText'); var dot=document.getElementById('netDot');
   if(!bar||!txt){return;}
-  if(!navigator.onLine){ bar.className='net-bar offline'; if(dot){dot.className='dot off';} txt.textContent='📴 OFFLINE • Saved on this phone • Will sync to Firebase geologpro-8b329 when internet returns'; }
-  else if(online){ bar.className='net-bar online'; if(dot){dot.className='dot';} txt.textContent='🌐 ONLINE + OFFLINE • Synced to Firebase geologpro-8b329 • All team phones see same data'; }
+  if(!navigator.onLine){ bar.className='net-bar offline'; if(dot){dot.className='dot off';} txt.textContent='📴 OFFLINE • Saved on this phone • Will sync when internet returns'; }
+  else if(online){ bar.className='net-bar online'; if(dot){dot.className='dot';} txt.textContent='🌐 ONLINE + OFFLINE • Synced • All team phones see same data'; }
   else { bar.className='net-bar offline'; if(dot){dot.className='dot off';} txt.textContent='📴 OFFLINE • Saved on this phone • Sign in to sync'; }
 }
 function pushToCloud(payload){
@@ -323,25 +266,32 @@ function pushToCloud(payload){
     if(body.length<60000){ opt.keepalive=true; }
     fetch(fbUrl(true),opt).then(function(r){
       if(r.ok){ updateNetBar(true); }
-      else { failToast('❌ Cloud save failed ('+r.status+') - sign in again / check Firebase rules'); }
+      else if(r.status===401||r.status===403){ viewOnlyFallback(); }
+      else { failToast('❌ Cloud save failed ('+r.status+') - try again'); }
     }).catch(function(){ failToast('📴 Cloud save failed - kept on this phone, will retry'); });
   });
 }
-function readCloud(useAuth,cb){
-  fetch(fbUrl(useAuth),{cache:'no-store'}).then(function(r){
-    if((r.status===401||r.status===403) && useAuth){ readCloud(false,cb); return; }
+function readCloud(cb){
+  if(!authState){ cb(new Error('login')); return; }
+  fetch(fbUrl(true),{cache:'no-store'}).then(function(r){
     if(r.status===401||r.status===403){ cb(new Error('denied')); return; }
     if(!r.ok){ cb(new Error('http '+r.status)); return; }
     r.json().then(function(v){ cb(null,v); }).catch(function(e){ cb(e); });
   }).catch(function(e){ cb(e); });
 }
+function viewOnlyFallback(){
+  isEditing=false; isOwner=false; localStorage.setItem('geolog_edit','no'); localStorage.setItem('geolog_owner','no');
+  localSavedAt=0; applyEditMode(); showToastF('👀 View-only account - ask the owner to allow editing for your email');
+  pullFromCloud();
+}
 function pullFromCloud(){
   if(!navigator.onLine){ updateNetBar(false); return; }
   ensureToken(function(){
-    readCloud(!!authState,function(err,val){
+    readCloud(function(err,val){
       if(err){
         updateNetBar(false);
-        if(err.message==='denied'){ failToast('🔒 Firebase blocks reading - set rules: .read = true'); }
+        if(err.message==='login'){ failToast('🔒 Sign in with your email to see the data'); }
+        else if(err.message==='denied'){ failToast('🔒 This account has no access - ask the owner to add your email'); }
         return;
       }
       updateNetBar(true);
@@ -355,7 +305,7 @@ function pullFromCloud(){
         if(window._savePending){ return; }
         isApplyingRemote=true; localSavedAt=remoteTime;
         try{ var js=JSON.stringify(val); localStorage.setItem('SITU_FORATION_V9_OFFLINE', js); localStorage.setItem('SITU_FORATION_V2_BACKUP', js); localStorage.setItem('SITU_FORATION_V2_LASTGOOD', js); }catch(e){}
-        try{ loadDataF(val.data); showToastF('🌐 Synced from Firebase!'); }catch(e2){ console.error(e2); }
+        try{ loadDataF(val.data); showToastF('🌐 Synced!'); }catch(e2){ console.error(e2); }
         setTimeout(function(){isApplyingRemote=false;},500);
       } else if(localSavedAt>remoteTime && isEditing && authState && lp){
         pushToCloud(lp);
@@ -366,13 +316,14 @@ function pullFromCloud(){
 function manualSyncF(){
   if(!navigator.onLine){ showToastF('📴 No internet - saved offline, will sync later'); return; }
   if(isEditing && authState){ saveNowF(true); }
-  else { pullFromCloud(); showToastF('🔄 Loading latest data from Firebase...'); }
+  else { pullFromCloud(); showToastF('🔄 Loading latest data...'); }
 }
 function applyEditMode(){
   var btn=document.getElementById('editToggleBtn'); var banner=document.getElementById('viewBanner'); var cpBtn=document.getElementById('changePassBtn');
   if(btn){ if(isEditing){btn.textContent='🔒 Lock View'; btn.className='lockbtn';} else {btn.textContent='🔓 Unlock to Edit'; btn.className='editbtn';} }
   if(cpBtn){ if(isEditing && isOwner){cpBtn.style.display='inline-block';} else {cpBtn.style.display='none';} }
-  if(banner){ if(isEditing && isOwner){banner.textContent='👑 OWNER MODE — Boubecrine Elid'; banner.className='view-banner owner editing';} else if(isEditing){banner.textContent='✏️ TEAM EDIT MODE — You can ADD / EDIT'; banner.className='view-banner editing';} else {banner.textContent='👀 VIEW MODE • live data from Firebase • 🔒 Sign in to edit'; banner.className='view-banner';} }
+  if(banner){ if(isEditing && isOwner){banner.textContent='👑 OWNER MODE — Boubecrine Elid'; banner.className='view-banner owner editing';} else if(isEditing){banner.textContent='✏️ TEAM EDIT MODE — You can ADD / EDIT'; banner.className='view-banner editing';} else {banner.textContent='🔒 Sign in with your email to see the live data'; banner.className='view-banner';} }
+  var refs=document.querySelectorAll('.ref-edit'); for(var q=0;q<refs.length;q++){ refs[q].setAttribute('contenteditable', isEditing ? 'true' : 'false'); }
   var cells=document.querySelectorAll('.scroll-cell');
   for(var i=0;i<cells.length;i++){ cells[i].setAttribute('contenteditable', isEditing ? 'true' : 'false'); }
   var inputs=document.querySelectorAll('#metaDirection,#metaChefDept,#metaChefService,#metaHydrogeologue,#metaObj,#metaZones,#pompageDateInputF,#metaObjR,#metaDirectionR,#metaChefDeptR,#metaChefServiceR,#metaHydrogeologueR,#metaZonesR,#researchDateInput,#commentF,#commentR,#cardLOG .lf,#commentL');
@@ -450,7 +401,7 @@ function collectDataF(){
   var rows=[]; var trs=document.querySelectorAll('#tableBodyF tr');
   for(var i=0;i<trs.length;i++){ var cells=trs[i].querySelectorAll('.scroll-cell'); rows.push({machine:cells[0]?cells[0].textContent:'',forage:cells[1]?cells[1].textContent:'',geologist:cells[2]?cells[2].textContent:'',prof:cells[3]?cells[3].textContent:'',real:cells[4]?cells[4].textContent:'',ae:cells[5]?cells[5].textContent:'',quality:cells[6]?cells[6].textContent:'',q:cells[7]?cells[7].textContent:'',observation:cells[8]?cells[8].textContent:''}); }
   var getVal=function(id){ var e=document.getElementById(id); if(e){return e.value;} return ''; };
-  return {date:getVal('pompageDateInputF'),meta:{direction:getVal('metaDirection'),chefDept:getVal('metaChefDept'),chefService:getVal('metaChefService'),hydrogeologue:getVal('metaHydrogeologue'),obj:getVal('metaObj'),zones:getVal('metaZones')},bg:localStorage.getItem('geolog_bg')||'#ffffff',rows:rows,logo:getLogo(),research:collectResearch(),commentF:(document.getElementById('commentF')||{}).value||'',log:collectLog()};
+  return {date:getVal('pompageDateInputF'),meta:{direction:getVal('metaDirection'),chefDept:getVal('metaChefDept'),chefService:getVal('metaChefService'),hydrogeologue:getVal('metaHydrogeologue'),obj:getVal('metaObj'),zones:getVal('metaZones')},bg:localStorage.getItem('geolog_bg')||'#ffffff',rows:rows,logo:getLogo(),research:(window._keepResearch||null),refF:(document.getElementById('refF')||{}).textContent||'',refR:(window._keepRefR===undefined?null:window._keepRefR),commentF:(document.getElementById('commentF')||{}).value||'',log:(window._keepLog||null)};
 }
 function addRowF(data){
   var tb=document.getElementById('tableBodyF'); if(!tb){return;}
@@ -468,9 +419,11 @@ function loadDataF(d){
   var tb=document.getElementById('tableBodyF'); if(!tb){return;}
   var rows=toArr(d.rows); if(rows.length>0){ tb.innerHTML=''; for(var i=0;i<rows.length;i++){ addRowF(rows[i]); } }
   var cf=document.getElementById('commentF'); if(cf && d.commentF!==undefined){ cf.value=d.commentF; }
+  if(typeof d.refF==='string'){ var rf=document.getElementById('refF'); if(rf){ rf.textContent=d.refF; } }
+  if(typeof d.refR==='string'){ window._keepRefR=d.refR; }
   if(d.logo){ setLogo(d.logo); }
-  if(d.log){ try{ loadLog(d.log); }catch(e){ console.error('log',e); } }
-  mirrorMeta(); if(d.research){ try{ loadResearch(d.research); }catch(e){ console.error('research',e); } }
+  if(d.log){ window._keepLog=d.log; }
+  if(d.research){ window._keepResearch=d.research; }
   applyEditMode();
 }
 function saveNowF(showMsg){
@@ -482,7 +435,7 @@ function saveNowF(showMsg){
   var payload={data:data, savedAt:now, updatedBy: isOwner ? 'owner' : 'team'};
   try{ var js=JSON.stringify(payload); localStorage.setItem('SITU_FORATION_V9_OFFLINE', js); localStorage.setItem('SITU_FORATION_V2_BACKUP', js); localStorage.setItem('SITU_FORATION_V2_LASTGOOD', js); }catch(e){ failToast('⚠️ Phone storage full - saving to cloud only'); }
   pushToCloud(payload);
-  if(showMsg){ if(navigator.onLine){showToastF('✅ SAVED + SYNCED to Firebase geologpro-8b329!');} else {showToastF('✅ SAVED OFFLINE - will sync when online!');} }
+  if(showMsg){ if(navigator.onLine){showToastF('✅ SAVED + SYNCED!');} else {showToastF('✅ SAVED OFFLINE - will sync when online!');} }
 }
 function forceSyncF(){ saveNowF(true); }
 function loadAllF(){
@@ -509,102 +462,18 @@ document.getElementById('fileInputLogo').addEventListener('change', function(e){
   };
   reader.readAsDataURL(f); e.target.value='';
 });
-document.addEventListener('input', function(e){ if(!isEditing){return;} if(e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA' || (e.target.className==='scroll-cell'||e.target.className==='rcell'||e.target.className==='lcell')){ window._savePending=true; clearTimeout(window._saveT); window._saveT=setTimeout(function(){saveNowF(false);},700); } });
+document.addEventListener('input', function(e){ if(!isEditing){return;} if(e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA' || (e.target.className==='ref-edit'||e.target.className==='scroll-cell'||e.target.className==='rcell'||e.target.className==='lcell')){ window._savePending=true; clearTimeout(window._saveT); window._saveT=setTimeout(function(){saveNowF(false);},700); } });
+document.addEventListener('keydown',function(e){ if(e.key==='Enter' && e.target.className==='ref-edit'){ e.preventDefault(); } });
 function flushPending(){ if(isEditing && window._savePending){ clearTimeout(window._saveT); saveNowF(false); } }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ flushPending(); } });
 window.addEventListener('pagehide',flushPending);
 window.addEventListener('online', function(){ updateNetBar(true); pullFromCloud(); });
 window.addEventListener('offline', function(){ updateNetBar(false); });
 
-var RDEF=[{d:'Exhaure',t:'Rotary',pm:'0',rm:'0',pa:'6000',ra:'3598'},{d:'Exploitation',t:'Rotary',pm:'670',rm:'68,4',pa:'2000',ra:'2106,6'},{d:'Reconnaiss',t:'Percussion',pm:'375',rm:'0',pa:'6000',ra:'3784'},{d:'Piézomètre',t:'Percussion',pm:'375',rm:'102',pa:'3000',ra:'6697'}];
-function paintBg(c){ ['cardST','cardPR','cardLOG'].forEach(function(id){ var e=document.getElementById(id); if(e){e.style.background=c;} }); var p=document.getElementById('stBgPicker'); if(p){p.value=c;} }
-function rNum(t){ t=(t||'').toString().trim().replace(/\s/g,'').replace(',','.'); var n=parseFloat(t); return isNaN(n)?0:n; }
-function rFmt(n){ return (Math.round(n*10)/10).toString().replace('.',','); }
-function pct(a,b){ return b>0 ? Math.round(a/b*100) : '—'; }
-function setRP(el,val){ el.textContent=val; el.className='rcalc'+((typeof val==='number' && val>=100)?' ok':''); }
-function calcR(){
-  var s={pm:0,rm:0,pa:0,ra:0}; var trs=document.querySelectorAll('#tableBodyR tr');
-  for(var i=0;i<trs.length;i++){
-    var v={}; ['pm','rm','pa','ra'].forEach(function(k){ v[k]=rNum(trs[i].querySelector('[data-k="'+k+'"]').textContent); s[k]+=v[k]; });
-    setRP(trs[i].querySelector('[data-k="rpm"]'),pct(v.rm,v.pm));
-    setRP(trs[i].querySelector('[data-k="rpa"]'),pct(v.ra,v.pa));
-  }
-  ['pm','rm','pa','ra'].forEach(function(k){ document.getElementById('rt-'+k).textContent=rFmt(s[k]); });
-  setRP(document.getElementById('rt-rpm'),pct(s.rm,s.pm));
-  setRP(document.getElementById('rt-rpa'),pct(s.ra,s.pa));
-}
-function addRowR(d){
-  var tb=document.getElementById('tableBodyR'); d=d||{d:'Nouveau',t:'Rotary',pm:'0',rm:'0',pa:'0',ra:'0'};
-  var tr=document.createElement('tr');
-  tr.innerHTML='<td class="dom-cell"><div class="rcell" data-k="d"></div></td><td class="type-cell"><div class="rcell" data-k="t"></div></td><td><div class="rcell" data-k="pm"></div></td><td><div class="rcell" data-k="rm"></div></td><td class="rp-cell"><div class="rcalc" data-k="rpm">—</div></td><td><div class="rcell" data-k="pa"></div></td><td><div class="rcell" data-k="ra"></div></td><td class="rp-cell"><div class="rcalc" data-k="rpa">—</div></td>';
-  ['d','t','pm','rm','pa','ra'].forEach(function(k){ tr.querySelector('[data-k="'+k+'"]').textContent=(d[k]!==undefined?d[k]:''); });
-  tb.appendChild(tr); applyEditMode(); calcR();
-}
-function collectResearch(){
-  var rows=[]; var trs=document.querySelectorAll('#tableBodyR tr');
-  for(var i=0;i<trs.length;i++){ var o={}; ['d','t','pm','rm','pa','ra'].forEach(function(k){ o[k]=trs[i].querySelector('[data-k="'+k+'"]').textContent; }); rows.push(o); }
-  return {date:document.getElementById('researchDateInput').value, comment:document.getElementById('commentR').value, rows:rows};
-}
-function loadResearch(r){
-  if(!r){return;}
-  if(r.date){ document.getElementById('researchDateInput').value=r.date; }
-  if(r.comment!==undefined){ document.getElementById('commentR').value=r.comment; }
-  var rr=toArr(r.rows); if(rr.length>0){ document.getElementById('tableBodyR').innerHTML=''; for(var i=0;i<rr.length;i++){ addRowR(rr[i]); } }
-  applyEditMode(); calcR();
-}
-var MP=[['metaDirection','metaDirectionR'],['metaChefDept','metaChefDeptR'],['metaChefService','metaChefServiceR'],['metaHydrogeologue','metaHydrogeologueR'],['metaObj','metaObjR'],['metaZones','metaZonesR']];
-function mirrorMeta(){ MP.forEach(function(p){ var a=document.getElementById(p[0]), b=document.getElementById(p[1]); if(a&&b){ b.value=a.value; } }); }
-document.addEventListener('input',function(e){ MP.forEach(function(p){ if(e.target.id===p[0]){ document.getElementById(p[1]).value=e.target.value; } else if(e.target.id===p[1]){ document.getElementById(p[0]).value=e.target.value; } }); });
-document.getElementById('tableBodyR').addEventListener('input',calcR);
-document.getElementById('addRowBtnR').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} addRowR(null); showToastF('➕ New line added!'); saveNowF(false); };
-document.getElementById('deleteRowBtnR').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} var tb=document.getElementById('tableBodyR'); if(tb.rows.length>1){ tb.removeChild(tb.lastChild); calcR(); saveNowF(false); } };
-document.getElementById('saveTableBtnR').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} saveNowF(true); };
-document.getElementById('resetTableBtnR').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} if(!confirm('Reset? Backup stays!')){return;} loadResearch({date:'2026-12-08', rows:RDEF}); saveNowF(true); };
-function showPage(n){
-  ['cardST','cardPR','cardLOG'].forEach(function(id,i){ document.getElementById(id).style.display=(i+1===n)?'':'none'; document.getElementById('pgBtn'+(i+1)).className='pg'+((i+1===n)?' active':''); });
-  localStorage.setItem('geolog_page', String(n)); window.scrollTo(0,0);
-}
-loadResearch({date:'2026-12-08', rows:RDEF});
-var _pg=parseInt(localStorage.getItem('geolog_page')); showPage(_pg>=1&&_pg<=3?_pg:1);
+function paintBg(c){ ['cardST'].forEach(function(id){ var e=document.getElementById(id); if(e){e.style.background=c;} }); var p=document.getElementById('stBgPicker'); if(p){p.value=c;} }
+function showPage(n){}
 
-var LDEF={comment:'',photo:'',rows:[{j:'RM520',de:'0',a:'4',c:'Gris',e:'Sec'},{},{},{},{},{},{},{}]};
-var logPhoto=''; var photoTd=document.createElement('td'); photoTd.className='photo-cell';
-photoTd.innerHTML='<div class="photo-box" id="photoBox">📷 Photo</div>';
-function setPhoto(src){ logPhoto=src||''; var b=photoTd.querySelector('.photo-box'); if(b){ b.innerHTML=logPhoto?'<img src="'+logPhoto+'">':'📷 Photo'; } }
-function fixSpanL(){ var tb=document.getElementById('tableBodyL'); if(tb.rows.length){ if(photoTd.parentNode!==tb.rows[0]){ tb.rows[0].insertBefore(photoTd,tb.rows[0].firstChild); } photoTd.rowSpan=tb.rows.length; } }
-function addRowL(d){
-  var tb=document.getElementById('tableBodyL'); d=d||{};
-  var tr=document.createElement('tr');
-  tr.innerHTML='<td><div class="lcell" data-k="j"></div></td><td><div class="lcell" data-k="de"></div></td><td><div class="lcell" data-k="a"></div></td><td><div class="lcell" data-k="c"></div></td><td><div class="lcell" data-k="e"></div></td>';
-  ['j','de','a','c','e'].forEach(function(k){ tr.querySelector('[data-k="'+k+'"]').textContent=(d[k]!==undefined?d[k]:''); });
-  tb.appendChild(tr); fixSpanL(); applyEditMode();
-}
-function collectLog(){
-  var o={fields:{},rows:[],comment:document.getElementById('commentL').value,photo:logPhoto};
-  var fs=document.querySelectorAll('#cardLOG .lf[data-k]'); for(var i=0;i<fs.length;i++){ o.fields[fs[i].getAttribute('data-k')]=fs[i].value; }
-  var trs=document.querySelectorAll('#tableBodyL tr'); for(var j=0;j<trs.length;j++){ var r={}; ['j','de','a','c','e'].forEach(function(k){ r[k]=trs[j].querySelector('[data-k="'+k+'"]').textContent; }); o.rows.push(r); }
-  return o;
-}
-function loadLog(l){
-  if(!l){return;}
-  if(l.fields){ var fs=document.querySelectorAll('#cardLOG .lf[data-k]'); for(var i=0;i<fs.length;i++){ var k=fs[i].getAttribute('data-k'); if(l.fields[k]!==undefined){ fs[i].value=l.fields[k]; } } }
-  if(l.comment!==undefined){ document.getElementById('commentL').value=l.comment; }
-  if(l.photo!==undefined){ setPhoto(l.photo); }
-  var lr=toArr(l.rows); if(lr.length>0){ document.getElementById('tableBodyL').innerHTML=''; for(var j=0;j<lr.length;j++){ addRowL(lr[j]); } }
-  applyEditMode();
-}
-photoTd.addEventListener('click',function(){ if(!isEditing){ showToastF('🔒 Unlock first'); return; } document.getElementById('photoFile').click(); });
-document.getElementById('photoFile').addEventListener('change',function(e){
-  var f=e.target.files&&e.target.files[0]; if(!f){return;} var rd=new FileReader();
-  rd.onload=function(ev){ var im=new Image(); im.onload=function(){ var m=520, sc=Math.min(1,m/Math.max(im.width,im.height)); var c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc); c.getContext('2d').drawImage(im,0,0,c.width,c.height); setPhoto(c.toDataURL('image/jpeg',0.6)); saveNowF(false); }; im.src=ev.target.result; };
-  rd.readAsDataURL(f); e.target.value='';
-});
-document.getElementById('addRowBtnL').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} addRowL({}); saveNowF(false); };
-document.getElementById('deleteRowBtnL').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} var tb=document.getElementById('tableBodyL'); if(tb.rows.length>1){ tb.removeChild(tb.lastChild); fixSpanL(); saveNowF(false); } };
-document.getElementById('saveTableBtnL').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} saveNowF(true); };
-document.getElementById('resetTableBtnL').onclick=function(){ if(!isEditing){showToastF('🔒 Unlock first'); return;} if(!confirm('Reset? Backup stays!')){return;} loadLog(LDEF); saveNowF(true); };
-try{ loadLog(LDEF); }catch(e){ console.error(e); }
 loadAllF();
 </script>
 </body>
-</html>   
+</html>    
